@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Will You Be My Valentine? 💖</title>
+    <!-- Premium Romantic Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Parisienne&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-pink: #ff4d6d;
+            --hot-pink: #ff1a75;
+            --soft-white: rgba(255, 255, 255, 0.9);
+            --glass: rgba(255, 255, 255, 0.18);
+            --aura: rgba(255, 77, 109, 0.35);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none; /* Custom cursor trail */
+        }
+
+        body, html {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            background: #1a0a1a; 
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- Cinematic Background Layers --- */
+        .bg-container {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(135deg, #1a0a1a 0%, #4a1228 50%, #2a081a 100%);
+            animation: bgShift 20s ease infinite;
+            background-size: 400% 400%;
+        }
+
+        @keyframes bgShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .vignette {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, transparent 30%, rgba(0,0,0,0.7) 100%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .bokeh {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatBokeh 25s ease-in-out infinite;
+        }
+
+        @keyframes floatBokeh {
+            0%, 100% { transform: translate(0, 0); }
+            33% { transform: translate(120px, -60px); }
+            66% { transform: translate(-60px, 120px); }
+        }
+
+        /* --- Particles & Canvas --- */
+        #canvasParticles {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        #cursorOrb {
+            position: fixed;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, var(--aura) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.3s, height 0.3s;
+        }
+
+        /* --- Main Content Card --- */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 45px;
+            padding: 50px 30px;
+            text-align: center;
+            width: 100%;
+            max-width: 580px;
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.4);
+            animation: fadeInScale 1.2s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+
+        @keyframes fadeInScale {
+            0% { transform: scale(0.9) translateY(20px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        h1 {
+            font-family: 'Parisienne', cursive;
+            font-size: 3.5rem;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 25px rgba(255, 77, 109, 0.6);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-bottom: 35px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* --- Buttons --- */
+        .btn-group {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            align-items: center;
+            min-height: 80px;
+        }
+
+        .btn {
+            padding: 14px 48px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 100px;
+            transition: all 0.4s cubic-bezier(0.2, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #ff4d6d, #ff1a75);
+            box-shadow: 0 10px 25px rgba(255, 26, 117, 0.4);
+            z-index: 100;
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.1) translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 26, 117, 0.7);
+        }
+
+        .btn-no {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* --- Success UI --- */
+        #successUI {
+            display: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+
+        .success-text {
+            font-family: 'Parisienne', cursive;
+            font-size: 4rem;
+            color: #fff;
+            line-height: 1.2;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 77, 109, 0.4);
+        }
+
+        /* Video Container */
+        .video-container {
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        video {
+            width: 100%;
+            display: block;
+        }
+
+        #teaseText {
+            margin-top: 30px;
+            color: #ff85a1;
+            font-weight: 600;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Mobile Adjustments */
+        @media (max-width: 480px) {
+            h1 { font-size: 2.5rem; }
+            .success-text { font-size: 2.8rem; }
+            .card { padding: 40px 20px; border-radius: 35px; }
+            .btn-group { flex-direction: column; width: 100%; }
+            .btn { width: 100%; justify-content: center; }
+            #cursorOrb { display: none; }
+            * { cursor: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-container"></div>
+    <div class="vignette"></div>
+    <canvas id="canvasParticles"></canvas>
+    <div id="cursorOrb"></div>
+
+    <div class="container">
+        <div class="card" id="mainCard">
+            <!-- Proposal UI -->
+            <div id="proposalUI">
+                <h1>Will you be my Valentine?</h1>
+                <p class="subtitle">Say yes and make my day 💖</p>
+                <div class="btn-group">
+                    <button class="btn btn-yes" id="yesBtn">YES 💘</button>
+                    <button class="btn btn-no" id="noBtn" tabindex="-1">NO 🙈</button>
+                </div>
+                <p id="teaseText">No option removed 😁🤌🏻</p>
+            </div>
+
+            <!-- Success UI -->
+            <div id="successUI">
+                <h2 class="success-text">I love you azhageaa 💖❤️</h2>
+                
+                <div class="video-container">
+                    <!-- 
+                         INSTRUCTIONS: 
+                         Place your video file in the same folder as this HTML file 
+                         and rename your video to "hug.mp4" 
+                         OR change the 'src' below to match your filename.
+                    -->
+                    <video id="successVideo" muted loop playsinline>
+                        <source src="hug.mp4" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                </div>
+
+                <p style="font-family: 'Great Vibes', cursive; color: #fff; font-size: 1.8rem; margin-top: 20px; opacity: 0.9;">
+                    Happy Valentine's Day 💞✨
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvasParticles');
+        const ctx = canvas.getContext('2d');
+        const orb = document.getElementById('cursorOrb');
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const proposalUI = document.getElementById('proposalUI');
+        const successUI = document.getElementById('successUI');
+        const teaseText = document.getElementById('teaseText');
+        const video = document.getElementById('successVideo');
+
+        let width, height;
+        let particles = [];
+        let mouse = { x: -100, y: -100 };
+        let noMoveCount = 0;
+        const maxNoMoves = 3;
+
+        function init() {
+            resize();
+            createBokeh();
+            animate();
+        }
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', resize);
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            orb.style.left = mouse.x + 'px';
+            orb.style.top = mouse.y + 'px';
+            if (Math.random() > 0.7) spawnParticle(mouse.x, mouse.y, 'trail');
+        });
+
+        class Particle {
+            constructor(x, y, type) {
+                this.x = x;
+                this.y = y;
+                this.type = type;
+                this.size = Math.random() * (type === 'confetti' ? 18 : 6) + 3;
+                this.speedX = (Math.random() - 0.5) * (type === 'confetti' ? 12 : 3);
+                this.speedY = type === 'confetti' ? (Math.random() * -12 - 4) : (Math.random() * -1.5 - 0.5);
+                this.opacity = 1;
+                this.char = type === 'ambient' || type === 'confetti' ? ['❤️','💖','✨','💕'][Math.floor(Math.random()*4)] : '✨';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.type === 'confetti') this.speedY += 0.25;
+                this.opacity -= 0.008;
+            }
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.font = `${this.size}px Arial`;
+                ctx.fillText(this.char, this.x, this.y);
+            }
+        }
+
+        function spawnParticle(x, y, type) {
+            particles.push(new Particle(x, y, type));
+        }
+
+        function createBokeh() {
+            const colors = ['#ff4d6d', '#ff1a75', '#4a1228'];
+            for (let i = 0; i < 8; i++) {
+                const b = document.createElement('div');
+                b.className = 'bokeh';
+                const size = Math.random() * 350 + 200;
+                b.style.width = b.style.height = size + 'px';
+                b.style.left = Math.random() * 100 + 'vw';
+                b.style.top = Math.random() * 100 + 'vh';
+                b.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                document.querySelector('.bg-container').appendChild(b);
+            }
+        }
+
+        function handleNoEscape() {
+            if (noMoveCount >= maxNoMoves) {
+                noBtn.style.transition = 'all 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045)';
+                noBtn.style.transform = 'scale(0) rotate(20deg)';
+                noBtn.style.opacity = '0';
+                setTimeout(() => {
+                    noBtn.style.display = 'none';
+                    teaseText.style.display = 'block';
+                }, 600);
+                return;
+            }
+            noMoveCount++;
+            if (noBtn.style.position !== 'fixed') {
+                const rect = noBtn.getBoundingClientRect();
+                noBtn.style.left = rect.left + 'px';
+                noBtn.style.top = rect.top + 'px';
+                noBtn.style.position = 'fixed';
+                noBtn.style.margin = '0';
+                noBtn.style.zIndex = '1000';
+            }
+            const padding = 100;
+            const newX = Math.random() * (width - noBtn.offsetWidth - padding * 2) + padding;
+            const newY = Math.random() * (height - noBtn.offsetHeight - padding * 2) + padding;
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = newY + 'px';
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            if (noBtn.style.display === 'none') return;
+            const rect = noBtn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+            if (distance < 110) handleNoEscape();
+        });
+
+        yesBtn.addEventListener('click', () => {
+            proposalUI.style.transition = 'all 0.8s ease';
+            proposalUI.style.opacity = '0';
+            proposalUI.style.transform = 'translateY(-20px)';
+            setTimeout(() => {
+                proposalUI.style.display = 'none';
+                successUI.style.display = 'block';
+                
+                // Play the video
+                video.play().catch(e => console.log("Video autoplay failed:", e));
+                
+                setTimeout(() => { successUI.style.opacity = '1'; }, 50);
+                for (let i = 0; i < 150; i++) {
+                    setTimeout(() => spawnParticle(width / 2, height / 2, 'confetti'), i * 6);
+                }
+            }, 800);
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            if (Math.random() > 0.94) spawnParticle(Math.random() * width, height + 10, 'ambient');
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.opacity <= 0) particles.splice(index, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
